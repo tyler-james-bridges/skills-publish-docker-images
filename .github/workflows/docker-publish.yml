@@ -20,7 +20,16 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
       - name: Build and push Docker image
-        run: |
-          docker build . --tag ghcr.io/tyler-james-bridges/skills-publish-docker-images/stackoverflown:main
-          docker push ghcr.io/tyler-james-bridges/skills-publish-docker-images/stackoverflown:main
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/tyler-james-bridges/skills-publish-docker-images/stackoverflown:main
+            ghcr.io/tyler-james-bridges/skills-publish-docker-images/stackoverflown:${{ github.sha }}
