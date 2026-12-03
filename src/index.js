@@ -38,6 +38,7 @@ let currentPiece = null;
 let currentX = 0;
 let currentY = 0;
 let score = 0;
+let highScore = 0;
 let gameOver = false;
 let isPaused = false;
 let dropCounter = 0;
@@ -51,6 +52,16 @@ function init() {
   ctx = canvas.getContext("2d");
   patternCanvas = document.getElementById("patternCanvas");
   patternCtx = patternCanvas.getContext("2d");
+
+  try {
+    const savedHighScore = Number(localStorage.getItem("stackoverflown.highScore"));
+    if (Number.isFinite(savedHighScore) && savedHighScore >= 0) {
+      highScore = savedHighScore;
+    }
+  } catch {
+    highScore = 0;
+  }
+  updateScore();
 
   // Initialize empty board
   board = Array(ROWS)
@@ -307,6 +318,15 @@ function clearPattern(startRow, startCol) {
 // Update score display
 function updateScore() {
   document.getElementById("score").textContent = score;
+  if (score > highScore) {
+    highScore = score;
+    try {
+      localStorage.setItem("stackoverflown.highScore", String(highScore));
+    } catch {
+      // Storage restrictions must not interrupt the game.
+    }
+  }
+  document.getElementById("high-score").textContent = highScore;
 }
 
 // Handle keyboard input
